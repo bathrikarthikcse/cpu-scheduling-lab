@@ -1,0 +1,11 @@
+{
+  "name": "cpu-scheduling-lab",
+  "version": "1.0.0",
+  "description": "Interactive CPU scheduling simulator: FCFS, SJF, SRTF, Priority and Round Robin with Gantt charts.",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve .",
+    "test": "node tests/scheduler.test.js"
+  },
+  "license": "MIT"
+}

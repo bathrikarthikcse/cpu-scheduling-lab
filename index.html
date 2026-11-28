@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="CPU Scheduling Lab: interactive simulator and analyzer for FCFS, SJF, SRTF, Priority and Round Robin scheduling with Gantt charts.">
+<title>CPU Scheduling Lab — Interactive Analyzer</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header><div class="logo"><span>CPU</span><div>Scheduling Lab<br><small>Interactive Algorithm Analyzer</small></div></div></header>
+<div class="wrap"><section class="hero"><span class="tag">OPERATING SYSTEMS • INTERACTIVE SIMULATOR</span><h1>Understand scheduling.<br><span style="color:#72caff">Compare every decision.</span></h1><p>Adjust process arrival, burst and priority using sliders or numeric inputs. Run FCFS, SJF (non-preemptive), SRTF (preemptive SJF), Priority (preemptive and non-preemptive), and Round Robin on exactly the same workload.</p></section>
+<div class="grid setup"><div>
+<section class="card"><div class="row between"><div><h2>01 · Process builder</h2><small>Change values directly, or select a sample workload</small></div><div class="row"><button id="add">+ Add process</button><button id="reset">Reset</button></div></div>
+<div class="row" style="margin:12px 0"><select id="preset" aria-label="Example workload" style="max-width:280px"><option value="mixed">Mixed workload</option><option value="short">Short and long jobs</option><option value="staggered">Staggered arrivals</option><option value="priority">Priority variation</option><option value="same">Similar burst times</option></select><button id="load">Load example</button><button id="random">Randomize</button></div>
+<div class="table-scroll"><table><thead><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Priority</th><th></th></tr></thead><tbody id="processRows"></tbody></table></div>
+<p class="note">Priority 1 = highest priority. Compare preemptive and non-preemptive scheduling separately. Values are nonnegative integer time units; burst must be at least 1.</p>
+</section>
+<section class="card"><h2>02 · Slider controls</h2><p class="muted">Select a process to adjust its values interactively.</p>
+<div class="controls"><div><label for="selected">Process to edit</label><select id="selected"></select></div><div class="sliderbox"><div class="sliderhead"><label for="quantum">RR time quantum</label><strong id="qValue">2</strong></div><input id="quantum" type="range" min="1" max="12" value="2"></div></div>
+<div class="controls" style="margin-top:12px"><div class="sliderbox"><div class="sliderhead"><label for="arrivalSlider">Arrival time</label><strong id="arrivalValue">0</strong></div><input id="arrivalSlider" type="range" min="0" max="30"></div>
+<div class="sliderbox"><div class="sliderhead"><label for="burstSlider">Burst time</label><strong id="burstValue">1</strong></div><input id="burstSlider" type="range" min="1" max="30"></div>
+<div class="sliderbox"><div class="sliderhead"><label for="prioritySlider">Priority</label><strong id="priorityValue">1</strong></div><input id="prioritySlider" type="range" min="1" max="20"></div>
+<div class="sliderbox"><label for="autoRun"><input type="checkbox" id="autoRun" checked> Auto-update charts</label><small>Changes run immediately when enabled.</small></div></div>
+</section></div>
+<div><section class="card"><h2>03 · Choose algorithms</h2><p class="muted">Compare any combination.</p><div class="checks" id="algos"><label><input type="checkbox" value="FCFS" checked> FCFS</label><label><input type="checkbox" value="SJF" checked> SJF (Non-preemptive)</label><label><input type="checkbox" value="SRTF" checked> SRTF (Preemptive SJF)</label><label><input type="checkbox" value="Priority" checked> Priority (Non-preemptive)</label><label><input type="checkbox" value="Priority-P" checked> Priority (Preemptive)</label><label><input type="checkbox" value="RR" checked> Round Robin</label></div>
+<div class="row actions" style="margin-top:20px"><button class="primary" id="run">▶ Run comparison</button><button id="csv">↓ Export CSV</button><button id="json">↓ Export JSON</button></div><p id="error" class="error" role="alert"></p>
+</section>
+<section class="card"><h2>Metric guide</h2><p><b>Waiting time</b><br><small>Turnaround − Burst</small></p><p><b>Turnaround time</b><br><small>Completion − Arrival</small></p><p><b>Response time</b><br><small>First start − Arrival</small></p><p><b>Throughput</b><br><small>Completed processes ÷ total elapsed time</small></p><p class="note">This is a deterministic educational simulation. No context-switch overhead, I/O blocking, or dynamic aging is modeled. CPU utilization and throughput are measured from time 0 (including any initial idle interval). Ties use earlier arrival then input order. For Round Robin, processes arriving at a quantum boundary join the queue before the unfinished process is requeued.</p></section></div></div>
+<section class="card" id="liveDemo">
+<div class="row between"><div><h2>▶ Live CPU execution simulator</h2><small>Watch the selected scheduling algorithm run, one time unit at a time.</small></div><span class="live-light" id="liveLight">READY TO SIMULATE</span></div>
+<div class="live-control"><div style="flex:1"><label for="liveAlgorithm">Algorithm to animate</label><select id="liveAlgorithm"></select></div><button class="primary" id="playAnimation">▶ Play animation</button><button id="stepAnimation">⏭ Next step</button><button id="restartAnimation">↺ Restart</button><div><label for="animationSpeed">Animation speed</label><select id="animationSpeed"><option value="900">Slow</option><option value="450" selected>Normal</option><option value="160">Fast</option></select></div></div>
+<div class="live-layout"><div class="live-screen"><div class="live-top"><strong>CPU execution</strong><span id="liveProgressText" class="note">0% completed</span></div><div class="cpu-core"><div class="cpu-icon" id="cpuIcon">▣</div><div><div class="cpu-name" id="liveProcess">Ready</div><div class="cpu-sub" id="liveProcessInfo">Press Play to start processing</div></div></div><div class="live-progress"><div class="live-progress-fill" id="liveProgressFill"></div></div><div class="live-status" id="liveStatus" role="status">Waiting for simulation</div><div class="live-track" id="liveTrack"></div><div class="row between note"><span>0</span><span id="liveFinish">Finish: —</span></div></div><div><div class="live-clock"><small>Simulation clock</small><b id="liveClock">0</b><small>Time units elapsed</small></div><h3 style="margin-top:19px">Ready processes</h3><div class="queue-visual" id="readyQueue"></div><p class="note">This animation shows simulated CPU time, not your computer's actual processor usage.</p></div></div>
+</section>
+<section class="card" id="overview"><div class="row between"><div><h2>Experiment overview</h2><small>Computed from the current workload</small></div><button onclick="window.print()">Print results</button></div><div class="statgrid" id="stats"></div><p id="winner" class="note"></p></section>
+<section class="card"><h2>Algorithm performance comparison</h2><p class="muted">Lower waiting, turnaround and response times are better for these metrics.</p><div class="row" id="metricButtons" style="margin:14px 0"><button data-metric="avgWaiting" class="primary">Waiting</button><button data-metric="avgTurnaround">Turnaround</button><button data-metric="avgResponse">Response</button><button data-metric="utilization">CPU utilization</button></div><div class="bars" id="bars"></div><div class="table-scroll" style="margin-top:20px"><table><thead><tr><th>Algorithm</th><th>Avg wait</th><th>Avg turnaround</th><th>Avg response</th><th>Utilization</th><th>Throughput</th></tr></thead><tbody id="compareTable"></tbody></table></div></section>
+<section class="card"><h2>Gantt charts and detailed process results</h2><p class="muted">Colored blocks show the exact CPU execution order. Boundary timestamps below each block are the actual times. Hover for the interval.</p><div id="results"></div></section>
+</div><footer>CPU Scheduling Lab · FCFS · SJF · SRTF · Priority (Preemptive / Non-preemptive) · Round Robin · Browser-based simulator</footer>
+<script src="js/data.js"></script>
+<script src="js/scheduler.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
